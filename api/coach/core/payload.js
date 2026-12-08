@@ -396,9 +396,9 @@ export function sinceDay(at) {
   return Number.isFinite(t) ? iso(new Date(t)) : null;
 }
 
-export function reviewWindow(S, since) {
+export function reviewWindow(S, since, now = Date.now()) {
   const all = (S.workouts || []).filter(w => w && w.d);
-  const cutoffDate = new Date(); cutoffDate.setDate(cutoffDate.getDate() - MAX_WEEKS * 7);
+  const cutoffDate = new Date(now); cutoffDate.setDate(cutoffDate.getDate() - MAX_WEEKS * 7);
   const cutoff = iso(cutoffDate);
   const recent = all.filter(w => w.d >= cutoff);
   const day = sinceDay(since);
@@ -785,7 +785,7 @@ export function build(S, opts = {}) {
       keep: (today?.entries || []).map(en => en.id), max: 36
     });
   } else if (opts.kind === 'review') {
-    const workouts = reviewWindow(S, coach.lastReview?.at);
+    const workouts = reviewWindow(S, coach.lastReview?.at, now);
     const detailFrom = Math.max(0, workouts.length - FULL_DETAIL_SESSIONS);
     p.window = {
       from: day(workouts[0]?.d),
